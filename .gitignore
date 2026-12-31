@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# secrets
+.env
+.env.*
+.aws/
+*.pem
+*.key
+
+# scan results
+reports/
+
+# editor
+.vscode/
