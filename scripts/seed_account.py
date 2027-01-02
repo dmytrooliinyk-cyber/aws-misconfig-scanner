@@ -86,6 +86,19 @@ def create_users(iam):
     )
 
 
+def create_policies(iam):
+    policies = [
+        ("everything-allowed", "*", "*"),
+        ("read-private-files", "s3:GetObject", "arn:aws:s3:::company-private-files/*"),
+    ]
+    for name, action, resource in policies:
+        document = {
+            "Version": "2012-10-17",
+            "Statement": [{"Effect": "Allow", "Action": action, "Resource": resource}],
+        }
+        iam.create_policy(PolicyName=name, PolicyDocument=json.dumps(document))
+
+
 def create_security_groups(ec2):
     groups = [
         ("ssh-open-to-world", "0.0.0.0/0"),
@@ -117,12 +130,16 @@ def main():
         region_name=REGION,
     )
     create_buckets(session.client("s3", endpoint_url=url))
-    create_users(session.client("iam", endpoint_url=url))
+    iam = session.client("iam", endpoint_url=url)
+    create_users(iam)
+    create_policies(iam)
     create_security_groups(session.client("ec2", endpoint_url=url))
 
     print(f"Test account is ready at {url}")
-    print("Bad:  company-public-files, user-without-mfa, ssh-open-to-world")
-    print("Good: company-private-files, user-with-mfa, ssh-office-only")
+    print("Bad:")
+    print("  company-public-files, user-without-mfa, everything-allowed, ssh-open-to-world")
+    print("Good:")
+    print("  company-private-files, user-with-mfa, read-private-files, ssh-office-only")
 
 
 if __name__ == "__main__":

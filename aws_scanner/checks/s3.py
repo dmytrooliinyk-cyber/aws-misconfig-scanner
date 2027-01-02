@@ -1,5 +1,4 @@
-from botocore.exceptions import ClientError
-
+from aws_scanner.checks.common import get_or_none
 from aws_scanner.finding import Finding
 
 BLOCK_SETTINGS = [
@@ -12,16 +11,6 @@ PUBLIC_GROUPS = [
     "http://acs.amazonaws.com/groups/global/AllUsers",
     "http://acs.amazonaws.com/groups/global/AuthenticatedUsers",
 ]
-
-
-def get_or_none(method, missing_code, **params):
-    # AWS answers with an error when a setting does not exist
-    try:
-        return method(**params)
-    except ClientError as error:
-        if error.response["Error"]["Code"] == missing_code:
-            return None
-        raise
 
 
 def bucket_names(s3):
